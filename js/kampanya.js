@@ -4,8 +4,9 @@
 window.KLIP = {
   /* linkler */
   telegram: 'https://t.me/+kbvGGQcUORU1YWNi',      // klip ekibi sohbet grubu
-  form: 'https://forms.gle/eWB4bdFCxcQ1TDNP9',     // video linkinin yazıldığı form
-  bot: 'denizaksoyklipbot',   // klip botunun kullanıcı adı (BotFather'da verdiğin ad, @ olmadan). Dolu olursa sitedeki "forma yaz" yazıları "bota at" olur ve düğmeler botu açar.
+  form: 'https://t.me/denizaksoyklipbot', // eski form yok; video linki yalnızca botta (yedek alan)
+  bot: 'denizaksoyklipbot',   // klip botunun kullanıcı adı (BotFather'da verdiğin ad, @ olmadan). Dolu olursa düğmeler botu açar; video linki yalnızca bota gider.
+  site: 'https://izletkazan.com',                  // botun klipçilere gösterdiği site adresi
   biyografiLinki: 't.me/kirvesohbett',             // klipçinin biyografisine koyacağı link
   kick: 'kick.com/denizaksoytv',
   kaynak: 'credit: @denizaksoytv',                 // açıklamaya yazılacak satır
@@ -25,10 +26,12 @@ window.KLIP = {
      Yeni duyuru eklemek için listenin BAŞINA bir satır ekle; en üstteki en yeni duyurudur. Liste boşsa sitede bölüm görünmez.
      tarih yıl-ay-gün biçiminde yazılır (örnek: '2026-11-26'). */
   duyurular: [
-    { tarih: '2026-11-26', baslik: 'Linkler artık bota gönderiliyor',
-      metin: 'Video linkleri artık Telegram botuna gönderiliyor: @denizaksoyklipbot\nDaha önce formdan link gönderdiysen botta hesabını tanıt ve aynı linkleri bota yeniden at; formdaki linkler ayrıca sayılmayacak.\nBu kampanyada paylaştığın kliplerin linkini 2 Aralık Çarşamba 12:00\'ye kadar gönderebilirsin. Bütçe daha önce dolarsa link alımı o gün kapanır; linkini paylaşır paylaşmaz gönder.' },
+    { tarih: '2026-11-26', baslik: 'Linkler artık Telegram botumuza gönderiliyor',
+      metin: 'Video linkleri artık Telegram botumuza gönderiliyor: @denizaksoyklipbot\nDaha önce formdan link gönderdiysen botta hesabını tanıt ve aynı linkleri yeniden gönder; formdaki linkler ayrıca sayılmayacak.\nBu dönemde paylaştığın videoların linkini 6 Ocak Çarşamba 12:00\'ye kadar gönderebilirsin. Ayrılan para daha önce biterse link alımı o gün kapanır; linkini paylaşır paylaşmaz gönder.' },
+    { tarih: '2026-12-05', baslik: 'Ödeme video başına hesaplanır',
+      metin: 'İzlenme ödemesi artık videoların toplamı üzerinden değil, her video için ayrı hesaplanır.\nBir Instagram videosunda 25.000 izlenme 10 $, 50.000 izlenme 20 $ eder; yarım kalan kısım ödenmez. YouTube Shorts 10.000, TikTok 50.000, X 75.000 izlenme 10 $.\nBirden fazla videon varsa her birinin kazancı toplanır; bir kişi bir dönemde en fazla 400 $ kazanır. Ayrılan para yetmezse ödemeler aynı oranda azalır.' },
     { tarih: '2026-11-26', baslik: 'Ödeme düzeni değişti',
-      metin: 'Artık dört platform sayılıyor: Instagram Reels, TikTok, YouTube Shorts ve X.\nHer platformun oranı ayrı: Instagram 25.000, YouTube Shorts 10.000, TikTok 50.000, X 75.000 izlenme 10 $ eder.\nBir kişi bir kampanyada en fazla 400 $ kazanır; aylık 600 $ tavanı kalktı. Kampanya bütçe dolunca kapanır.\nÜç yeni yasak eklendi: bölünmüş ekran, TikTok\'ta reklam ve aynı hesapta başka yayıncının paralı klipleri.' }
+      metin: 'Artık dört platform geçerli: Instagram Reels, TikTok, YouTube Shorts ve X.\nHer platformun oranı ayrı (video başına): Instagram 25.000, YouTube Shorts 10.000, TikTok 50.000, X 75.000 izlenme 10 $ eder.\nBir kişi bir dönemde en fazla 400 $ kazanır; aylık 600 $ sınırı kalktı. Ayrılan para bitince dönem kapanır.\nÜç yeni yasak eklendi: bölünmüş ekran, TikTok\'ta reklam ve aynı hesapta başka yayıncıdan para karşılığı paylaşılan klipler.' }
   ],
 
   /* ödeme oranı */
@@ -36,7 +39,7 @@ window.KLIP = {
   dilimUcreti: 10,        // her dilim kaç dolar
   kisiTavani: 400,        // bir kişi bir kampanyada en fazla (dolar)
 
-  /* platforma göre oran: o platformda kaç izlenme dilimUcreti kadar dolar eder */
+  /* platforma göre oran: bir videoda kaç izlenme dilimUcreti kadar dolar eder (video başına; toplam değil) */
   oranlar: [
     { platform: 'instagram', ad: 'Instagram Reels', izlenme: 25000 },
     { platform: 'youtube',   ad: 'YouTube Shorts',  izlenme: 10000 },
@@ -47,10 +50,10 @@ window.KLIP = {
   /* kampanya */
   kampanya: {
     ad: 'Açılış kampanyası',
-    baslangic: '2026-11-22T00:00:00+03:00',
-    bitis: '2026-11-29T23:59:59+03:00',
-    sayim: '2026-12-02T12:00:00+03:00',
-    odeme: '2026-12-03T12:00:00+03:00',
+    baslangic: '2026-12-05T00:00:00+03:00',
+    bitis: '2027-01-05T23:59:59+03:00',
+    sayim: '2027-01-06T12:00:00+03:00',
+    odeme: '2027-01-06T12:00:00+03:00',
     butce: 3000,
     oduller: [
       { ad: 'Haftanın klibi', not: 'yayında Deniz seçer', dolar: 250 },

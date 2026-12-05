@@ -40,7 +40,7 @@
     return { platform: String(o.platform || '').toLowerCase(), ad: String(o.ad || o.platform || ''), izlenme: Math.round(+o.izlenme) };
   });
   if (!oranlar.length) oranlar = [{ platform: 'instagram', ad: 'Instagram Reels', izlenme: +K.izlenmeDilimi > 0 ? Math.round(+K.izlenmeDilimi) : 25000 }];
-  /* bir platformdaki toplam izlenme kaç dolar eder: yalnızca tam dilimler sayılır, tavanı geçmez */
+  /* bir videonun izlenmesi kaç dolar eder: yalnızca tam dilimler sayılır, kişi tavanını geçmez */
   function kazanc(izlenme, dilim) {
     return Math.min(Math.floor(izlenme / dilim) * UCRET, TAVAN);
   }
@@ -57,7 +57,7 @@
   }
 
   /* ---------- klip botu ---------- */
-  /* Ayardaki bot adı doluysa linkler forma değil bota gider, "forma yaz" yazıları "bota at" olur.
+  /* Ayardaki bot adı doluysa linkler bota gider.
      Ad baştaki @ ya da t.me adresi atıldıktan sonra yalnızca harf, rakam ve alt çizgi olabilir (5–32 karakter); uymuyorsa bot kipi kapalıdır. */
   function botAdiOku(v) {
     var ad = typeof v === 'string' ? v.trim().replace(/^(?:https?:\/\/)?t\.me\//i, '').replace(/^@+/, '').replace(/\/+$/, '') : '';
@@ -74,6 +74,18 @@
     });
     $$('[data-kip="form"]').forEach(function (el) { el.hidden = true; });
     $$('[data-kip="bot"]').forEach(function (el) { el.hidden = false; });
+    /* botu açan düğmelerde uçak yerine Telegram logosu */
+    $$('[data-bot-simge]').forEach(function (s) {
+      var u = $('use', s);
+      if (u) u.setAttribute('href', '#i-' + s.getAttribute('data-bot-simge'));
+      s.classList.add('brand');
+    });
+    $$('[data-bot-isim]').forEach(function (el) { el.textContent = '@' + botAdi; });
+    /* bot kipinde birincil düğme botu açan olur */
+    /* girişteki ikinci düğme bot kipinde botu açar */
+    $$('[data-bot-form]').forEach(function (el) { el.setAttribute('data-link', 'form'); });
+    $$('[data-bot-pri]').forEach(function (el) { el.classList.add('pri'); });
+    $$('[data-bot-ikincil]').forEach(function (el) { el.classList.remove('pri'); });
   }
   if (botAdi) botKipi();
 
@@ -115,6 +127,7 @@
     bitHafta: C.bitis ? gunAyHafta(C.bitis) : null,
     sayim: C.sayim ? gunAyHafta(C.sayim) : null,
     odeme: C.odeme ? gunAyHafta(C.odeme) : null,
+    odemeKisa: C.odeme ? gunAy(C.odeme) : null,
     biyo: K.biyografiLinki,
     kaynak: K.kaynak,
     kick: K.kick,
@@ -193,9 +206,9 @@
      Dosya okununca canliKapanis dolar; özet taze değilse, başka kampanyanınsa ya da bozuksa boş kalır ve takvim geçerlidir. */
   var canliKapanis = null;
   var KAPANIS_YAZI = {
-    doldu: 'Bütçe doldu, kampanya kapandı',
-    dondu: 'Kampanya kapandı, sayım ve ödeme sürüyor',
-    odendi: 'Kampanya ödendi ve kapandı'
+    doldu: 'Ayrılan para bitti, bu dönem kapandı',
+    dondu: 'Bu dönem kapandı, izlenmelere bakılıyor, ödeme sürüyor',
+    odendi: 'Bu dönemin ödemesi yapıldı; yeni kampanya sitede duyurulur'
   };
   /* tarihin İstanbul'daki günü, yıl-ay-gün biçiminde; okunamazsa boş */
   function istGun(iso) {
@@ -244,14 +257,13 @@
     if (!C.baslangic || !C.bitis) return;
     var simdi = Date.now();
     var dr = durumNe(simdi);
-    var ad = kacis(C.ad || 'Kampanya');
     var metin = {
-      once: '<b>' + ad + '</b> ' + kacis(yazilar.bas || '') + ' günü başlıyor',
-      acik: '<b>' + ad + ' sürüyor</b> · ' + kalan(+new Date(C.bitis) - simdi) + ' kaldı',
-      bitti: ad + ' bitti · izlenmeler ' + kacis(yazilar.sayim || '') + ' günü sayılacak',
-      sayim: 'İzlenmeler sayılıyor · ödeme ' + kacis(yazilar.odeme || '') + ' günü',
+      once: '<b>Yeni dönem</b> ' + kacis(yazilar.bas || '') + ' günü başlıyor',
+      acik: '<b>Bu dönemin son günü ' + kacis(yazilar.bit || '') + '</b> · ' + kalan(+new Date(C.bitis) - simdi) + ' kaldı',
+      bitti: 'Bu dönem bitti · izlenmelere ' + kacis(yazilar.sayim || '') + ' bakılır; ardından yeni kampanya gelir',
+      sayim: 'İzlenmelere bakılıyor · ödeme ' + kacis(yazilar.odeme || '') + ' günü',
       odeme: '<b>Bugün ödeme günü</b>',
-      kapali: 'Yeni kampanya bu sitede duyurulacak'
+      kapali: 'Yeni dönem bu sitede duyurulacak'
     }[dr];
     var kapanis = kapanisNe(simdi);
     $$('[data-durum]').forEach(function (el) {
@@ -316,7 +328,7 @@
   if (orEl && window.KLIP) {
     orEl.innerHTML = oranlar.map(function (o) {
       return '<li>' + logo(o.platform) + '<span class="oran-isim">' + kacis(o.ad) + '</span>' +
-        '<span class="denklem"><span class="denklem-sol"><b>' + sayi(o.izlenme) + '</b> izlenme</span>' +
+        '<span class="denklem"><span class="denklem-sol">video başına <b>' + sayi(o.izlenme) + '</b> izlenme</span>' +
         '<i aria-hidden="true">=</i><b class="para">' + sayi(UCRET) + ' $</b></span></li>';
     }).join('');
   }
@@ -342,7 +354,7 @@
     if (pKutu) {
       pKutu.innerHTML = oranlar.map(function (o, i) {
         return '<button type="button" aria-pressed="' + (i === secili) + '"><span class="p-isim">' + logo(o.platform) + kacis(o.ad) + '</span>' +
-          '<small>' + sayi(o.izlenme) + ' izlenme <span class="p-es">= <span class="para">' + sayi(UCRET) + ' $</span></span></small></button>';
+          '<small>video başına ' + sayi(o.izlenme) + ' izlenme <span class="p-es">= <span class="para">' + sayi(UCRET) + ' $</span></span></small></button>';
       }).join('');
     }
     var pDugme = pKutu ? $$('button', pKutu) : [];
@@ -382,7 +394,8 @@
       }
       cIzl.textContent = sayi(v);
       kay.style.setProperty('--p', 'calc(15px + (100% - 30px) * ' + (birim / kay.max).toFixed(4) + ')');
-      kay.setAttribute('aria-valuetext', oranlar[secili].ad + ': ' + sayi(v) + ' izlenme, ' + sayi(dolar) + ' dolar');
+      kay.setAttribute('aria-label', 'Video başına izlenme');
+      kay.setAttribute('aria-valuetext', oranlar[secili].ad + ' video başına: ' + sayi(v) + ' izlenme, ' + sayi(dolar) + ' dolar');
       /* çentikler tutarla orantılı dolar: 40 $ ilk çentiğin beşte dördünü doldurur */
       var adimDolar = TAVAN / pips.length;
       pips.forEach(function (p, i) {
@@ -398,9 +411,9 @@
         b.hidden = n > tavanDilim;
         b.setAttribute('aria-pressed', String(n * BOL === birim));
       });
-      if (v < dil) cNot.textContent = 'Ödeme ' + sayi(dil) + ' izlenmede başlar. ' + sayi(dil - v) + ' izlenme daha lazım.';
-      else if (tam * UCRET >= TAVAN) cNot.textContent = 'Tavana ulaştın: bir kişi bir kampanyada en fazla ' + sayi(TAVAN) + ' $ kazanır.';
-      else cNot.textContent = 'Sonraki ' + sayi(UCRET) + ' $ için ' + sayi((tam + 1) * dil - v) + ' izlenme daha lazım.';
+      if (v < dil) cNot.textContent = 'Bu videoda ödeme ' + sayi(dil) + ' izlenmede başlar. ' + sayi(dil - v) + ' izlenme daha lazım.';
+      else if (tam * UCRET >= TAVAN) cNot.textContent = 'Bu videoda dönem tavanına ulaştın: bir kişi bir dönemde en fazla ' + sayi(TAVAN) + ' $ kazanır.';
+      else cNot.textContent = 'Bu videoda sonraki ' + sayi(UCRET) + ' $ için ' + sayi((tam + 1) * dil - v) + ' izlenme daha lazım.';
     };
     kay.addEventListener('input', hesapCiz);
     hizli.forEach(function (b) {
@@ -451,6 +464,71 @@
     });
   });
 
+  /* ---------- ilk giriş rehberi (yalnızca ana sayfada) ---------- */
+  /* Yazılar index.html'dedir; burada yalnızca açılır, kapanır, kart değişir.
+     Kendiliğinden yalnızca ilk girişte açılır; görüldüğü localStorage'a yazılamıyorsa hiç açılmaz (her girişte çıkmasın). */
+  var kr = $('#kr');
+  if (kr && typeof kr.showModal === 'function') {
+    var krKart = $$('[data-kr-kart]', kr), krNokta = $$('.kr-nokta i', kr);
+    var krNo = $('[data-kr-no]', kr), krAksiyon = $('[data-kr-aksiyon]', kr);
+    var krSira = 0, KR_ANAHTAR = 'ik-rehber';
+    var krGoster = function (n) {
+      krSira = Math.max(0, Math.min(krKart.length - 1, n));
+      var son = krSira >= krKart.length - 1;
+      krKart.forEach(function (k, i) { k.classList.toggle('on', i === krSira); });
+      krNokta.forEach(function (k, i) { k.classList.toggle('on', i === krSira); });
+      if (krNo) krNo.textContent = String(krSira + 1);
+      /* tek düğme: metin değişir — üst üste İleri / sayfa CTA yok */
+      if (krAksiyon) krAksiyon.textContent = son ? 'Siteyi gez' : 'İleri';
+    };
+    var krAc = function () {
+      krGoster(0);
+      if (kr.open) return;
+      d.documentElement.classList.add('kr-acik');
+      kr.showModal();
+    };
+    kr.addEventListener('close', function () { d.documentElement.classList.remove('kr-acik'); });
+    $$('[data-kr-kapat]', kr).forEach(function (b) { b.addEventListener('click', function () { kr.close(); }); });
+    if (krAksiyon) {
+      krAksiyon.addEventListener('click', function () {
+        if (krSira >= krKart.length - 1) kr.close();
+        else krGoster(krSira + 1);
+      });
+    }
+    /* karta dokununca sıradaki kart */
+    $('.kr-kartlar', kr).addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a, button')) return;
+      if (krSira < krKart.length - 1) krGoster(krSira + 1);
+    });
+    kr.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { krGoster(krSira + 1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { krGoster(krSira - 1); e.preventDefault(); }
+    });
+    /* arka plana (kutunun dışına) dokunmak kapatır */
+    kr.addEventListener('click', function (e) {
+      if (e.target !== kr) return;
+      var r = kr.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) kr.close();
+    });
+    $$('[data-kr-ac]').forEach(function (el) {
+      el.addEventListener('click', function (e) { e.preventDefault(); krAc(); });
+    });
+    var krOtomatik = false;
+    try { krOtomatik = location.hash.length <= 1 && localStorage.getItem(KR_ANAHTAR) !== '1'; } catch (e) { krOtomatik = false; }
+    if (krOtomatik) {
+      setTimeout(function () {
+        try {
+          localStorage.setItem(KR_ANAHTAR, '1');
+          if (localStorage.getItem(KR_ANAHTAR) !== '1') return;
+        } catch (e) { return; }
+        krAc();
+      }, 700);
+    }
+  } else {
+    /* dialog desteklenmiyorsa "Kısa rehberi aç" düğmesi çalışmaz: gizlenir, girişteki bağlantı bölüme gider */
+    $$('.kr-ac-yazi').forEach(function (b) { b.hidden = true; });
+  }
+
   /* ---------- paylaşmadan önce kontrol listesi ---------- */
   var kutular = $$('#kontrol input[type="checkbox"]');
   if (kutular.length) {
@@ -462,7 +540,7 @@
       var n = kutular.filter(function (k) { return k.checked; }).length;
       kSay.textContent = n;
       kSayac.classList.toggle('tam', n === kutular.length);
-      kDurum.textContent = n === kutular.length ? (botAdi ? 'Hazırsın. Paylaş ve linkini bota at.' : 'Hazırsın. Paylaş ve linkini forma yaz.')
+      kDurum.textContent = n === kutular.length ? (botAdi ? 'Hazırsın. Paylaş ve linkini Telegram botumuza gönder.' : 'Hazırsın. Paylaş ve linkini Telegram botumuza gönder.')
         : n === 0 ? 'Videoyu paylaşmadan önce hepsini işaretle.'
         : (kutular.length - n) + ' madde kaldı.';
       if (kBalon) {
@@ -488,7 +566,7 @@
     if (kTop) kTop.textContent = kutular.length;
     var sifirla = $('#k-sifirla');
     if (sifirla) sifirla.addEventListener('click', temizle);
-    /* forma ya da bota gidildiyse bu video bitti: sıradaki video için liste boş başlasın (düğme iki kipte de data-link="form" taşır) */
+    /* bota gidildiyse bu video bitti: sıradaki video için liste boş başlasın (data-link="form" = bot URL) */
     var kGonder = $('#kontrol [data-link="form"]');
     if (kGonder) kGonder.addEventListener('click', function () { setTimeout(temizle, 600); });
     kontrolCiz();
